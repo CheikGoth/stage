@@ -2,6 +2,6 @@
 
 @section('content')
 <div class="bg-dark">
-
+user dashboard
 </div>
 @endsection

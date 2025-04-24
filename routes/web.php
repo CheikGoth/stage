@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\StudentController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -17,6 +17,14 @@ Route::get('/dashboard', function () {
 Route::get('/admin/dashboard', function () {
     return view('admin.dashboard');
 })->middleware(['auth', 'verified','admin'])->name('admin.dashboard');
+
+Route::prefix('/students')->middleware(['auth','admin'])->group(function () {
+    Route::get('/unregister', [StudentController::class, 'unregister_student'])->name('students.unregister');
+    Route::post('/create', [StudentController::class, 'create_students'])->name('students.create');
+    Route::get('/notes', [StudentController::class, 'getStudentNote'])->name('students.notes');
+});
+
+Route::get("/insert", [StudentController::class, 'insert_Validate_Semestres'])->name('insert');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -1,5 +1,7 @@
 @extends('layouts.user_dash')
 
 @section('content')
-user dashbaord
+<div class="bg-dark">
+
+</div>
 @endsection

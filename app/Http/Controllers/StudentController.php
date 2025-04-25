@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Student;
@@ -62,7 +63,7 @@ class StudentController extends Controller
                         'name' => $student->nom,
                         'email' => $student->email,
                         'password' => $password,
-                        'role' => 'student'
+                        'role' => UserRole::User
                     ]);
             
                     // Insert into students_users table

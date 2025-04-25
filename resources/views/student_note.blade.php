@@ -1,17 +1,15 @@
 @extends('layouts.dash')
 
-
-
 @section('content')
-<div class="bg-white p-6 rounded-lg shadow-md"> <!-- Wrapper for the white background -->
+<div class="card p-4"> <!-- Bootstrap wrapper card -->
 
     <!-- Form for Filtering Notes -->
     <form method="GET" action="{{ route('students.notes') }}" class="mb-4">
-        <div class="flex space-x-4">
+        <div class="row g-3">
             <!-- Matricule Dropdown -->
-            <div>
-                <label for="matricule" class="block text-sm font-medium">Matricule</label>
-                <select name="matricule" id="matricule" class="border p-2 rounded w-full">
+            <div class="col-md-4">
+                <label for="matricule" class="form-label">Matricule</label>
+                <select name="matricule" id="matricule" class="form-select">
                     @foreach ($matricules as $mat)
                         <option value="{{ $mat }}" {{ $mat == $matricule ? 'selected' : '' }}>
                             {{ $mat }}
@@ -21,9 +19,9 @@
             </div>
 
             <!-- Semestre Dropdown -->
-            <div>
-                <label for="semestre" class="block text-sm font-medium">Semestre</label>
-                <select name="semestre" id="semestre" class="border p-2 rounded w-full">
+            <div class="col-md-4">
+                <label for="semestre" class="form-label">Semestre</label>
+                <select name="semestre" id="semestre" class="form-select">
                     @for ($i = 1; $i <= 6; $i++)
                         <option value="{{ $i }}" {{ $i == $semestre ? 'selected' : '' }}>
                             Semestre {{ $i }}
@@ -33,8 +31,8 @@
             </div>
 
             <!-- Submit Button -->
-            <div class="flex items-end">
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
                     Voir Notes
                 </button>
             </div>
@@ -42,82 +40,85 @@
     </form>
 
     <!-- PDF Download Button -->
-    <button id="download-pdf" class="bg-green-500 text-white px-4 py-2 rounded mt-4">
+    <button id="download-pdf" class="btn mb-4" style="background-color: #00d25b; color: white;">
+
         Télécharger en PDF
     </button>
 
     <!-- Student Notes Section (To be exported to PDF) -->
-    <div id="student-notes" class="mt-4">
-        <h2 class="text-xl font-bold text-center mb-4">RELEVÉ DE NOTES</h2>
-        <p class="text-sm text-center">Année Académique 2022-2023</p>
+    <div id="student-notes">
+        <h2 class="text-center mb-2 fw-bold">RELEVÉ DE NOTES</h2>
+        <p class="text-center">Année Académique 2022-2023</p>
 
         {{-- Student Information --}}
-        <div class="grid grid-cols-2 gap-4 border-b pb-4 mt-4">
-            <div>
-                <p><span class="font-semibold">Nom de Famille:</span> {{ $student->nom ?? '' }}</p>
-                <p><span class="font-semibold">Prénom:</span> {{ $student->prenom ?? '' }}</p>
-                <p><span class="font-semibold">Matricule:</span> {{ $student->matricule ?? '' }}</p>
-                <p><span class="font-semibold">Date de Naissance:</span> 20/06/2001</p>
-                <p><span class="font-semibold">Lieu de Naissance:</span> Arafat</p>
-                <p><span class="font-semibold">Pays:</span> Mauritanie</p>
+        <div class="row border-bottom pb-3 mb-3">
+            <div class="col-md-6">
+                <p><strong>Nom de Famille:</strong> {{ $student->nom ?? '' }}</p>
+                <p><strong>Prénom:</strong> {{ $student->prenom ?? '' }}</p>
+                <p><strong>Matricule:</strong> {{ $student->matricule ?? '' }}</p>
+                <p><strong>Date de Naissance:</strong> 20/06/2001</p>
+                <p><strong>Lieu de Naissance:</strong> Arafat</p>
+                <p><strong>Pays:</strong> Mauritanie</p>
             </div>
-            <div class="text-right">
-                <p><span class="font-semibold">Date d'Inscription:</span> {{ $student->date_inscription ?? '02/11/2021' }}</p>
-                <p><span class="font-semibold">Spécialité:</span> {{ $student->filiere ?? 'Développement de Systèmes d\'Information' }}</p>
-                <p><span class="font-semibold">Niveau:</span> {{ $student->niveaux ?? 'L1' }}</p>
+            <div class="col-md-6 text-md-end">
+                <p><strong>Date d'Inscription:</strong> {{ $student->date_inscription ?? '02/11/2021' }}</p>
+                <p><strong>Spécialité:</strong> {{ $student->filiere ?? 'Développement de Systèmes d\'Information' }}</p>
+                <p><strong>Niveau:</strong> {{ $student->niveaux ?? 'L1' }}</p>
             </div>
         </div>
 
         {{-- Grades Table --}}
         @if($notes->isEmpty())
-            <div class="mt-4 text-center text-red-500">
-                <p>Aucune note disponible pour ce semestre.</p>
+            <div class="alert alert-warning text-center">
+                Aucune note disponible pour ce semestre.
             </div>
         @else
-            <table class="w-full mt-4 border-collapse border text-sm">
-                <thead>
-                    <tr class="bg-gray-200">
-                        <th class="border p-2">Code</th>
-                        <th class="border p-2">Module</th>
-                        <th class="border p-2">Crédit</th>
-                        <th class="border p-2">Moyenne</th>
-                        <th class="border p-2">Validation</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($notes as $note)
-                        <tr class="border">
-                            <td class="border p-2 text-center">{{ $note->code }}</td>
-                            <td class="border p-2">{{ $note->module }}</td>
-                            <td class="border p-2 text-center">{{ $note->credit }}</td>
-                            <td class="border p-2 text-center">{{ $note->moyenne }}</td>
-                            <td class="border p-2 text-center {{ $note->moyenne >= 10 ? 'text-green-600' : 'text-red-600' }}">
-                                {{ $note->moyenne >= 10 ? 'Validé' : 'Non validé' }}
-                            </td>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Module</th>
+                            <th>Crédit</th>
+                            <th>Moyenne</th>
+                            <th>Validation</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach ($notes as $note)
+                            <tr>
+                                <td>{{ $note->code }}</td>
+                                <td class="text-start">{{ $note->module }}</td>
+                                <td>{{ $note->credit }}</td>
+                                <td>{{ $note->moyenne }}</td>
+                                <td class="{{ $note->moyenne >= 10 ? 'text-success' : 'text-danger' }}">
+                                    {{ $note->moyenne >= 10 ? 'Validé' : 'Non validé' }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
 
         {{-- Summary --}}
-        <div class="mt-4 text-right">
-            <p><span class="font-semibold">Total Crédits:</span> {{ $total_credits }}</p>
-            <p><span class="font-semibold">Moyenne Semestrielle:</span> {{ number_format($moyenne_semestrielle, 2) }}</p>
+        <div class="text-end mt-3">
+            <p><strong>Total Crédits:</strong> {{ $total_credits }}</p>
+            <p><strong>Moyenne Semestrielle:</strong> {{ number_format($moyenne_semestrielle, 2) }}</p>
         </div>
-    </div> <!-- End of #student-notes -->
-</div> <!-- End of the white background section -->
+    </div>
+</div>
 
-<!-- Include html2pdf Library -->
+<!-- PDF Library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
 <script>
-   document.getElementById("download-pdf").addEventListener("click", function () {
+document.getElementById("download-pdf").addEventListener("click", function () {
     const element = document.getElementById("student-notes");
-    const matricule = document.getElementById("matricule").value.trim(); // Get the value
+    const matricule = document.getElementById("matricule").value.trim();
 
-    var opt = {
+    const opt = {
         margin: 10,
-        filename: matricule ? `${matricule}.pdf` : 'student_notes.pdf', // Use matricule in filename
+        filename: matricule ? `${matricule}.pdf` : 'student_notes.pdf',
         image: { type: 'jpeg', quality: 1 },
         html2canvas: { scale: 2 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -125,6 +126,5 @@
 
     html2pdf().set(opt).from(element).save();
 });
-
 </script>
 @endsection

@@ -3,19 +3,22 @@
 @section('content')
 <div class="card p-4"> <!-- Bootstrap wrapper card -->
 
+    <!-- Show Error if Wrong Matricule -->
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <!-- Form for Filtering Notes -->
     <form method="GET" action="{{ route('students.notes') }}" class="mb-4">
         <div class="row g-3">
-            <!-- Matricule Dropdown -->
+            <!-- Matricule Input -->
             <div class="col-md-4">
                 <label for="matricule" class="form-label">Matricule</label>
-                <select name="matricule" id="matricule" class="form-select">
-                    @foreach ($matricules as $mat)
-                        <option value="{{ $mat }}" {{ $mat == $matricule ? 'selected' : '' }}>
-                            {{ $mat }}
-                        </option>
-                    @endforeach
-                </select>
+                <input type="number" name="matricule" id="matricule" 
+                    class="form-control" value="{{ request('matricule') }}">
             </div>
 
             <!-- Semestre Dropdown -->
@@ -41,7 +44,6 @@
 
     <!-- PDF Download Button -->
     <button id="download-pdf" class="btn mb-4" style="background-color: #00d25b; color: white;">
-
         Télécharger en PDF
     </button>
 

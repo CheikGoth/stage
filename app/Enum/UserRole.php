@@ -5,5 +5,5 @@ namespace App\Enum;
 enum UserRole:string
 {
    case Admin="admin";
-    case User="user";
+    case Student="student";
 }

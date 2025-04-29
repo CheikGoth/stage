@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Star Admin2</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
      
     <!-- plugins:css -->
     <link rel="stylesheet" href="{{ asset('assets/vendors/feather/feather.css') }}">
@@ -59,11 +59,12 @@
                 <img class="img-xs rounded-circle" src="{{ asset('assets/images/faces/face8.jpg') }}" alt="Profile image">
               </a>
               <div class="dropdown-menu dropdown-menu-right navbar-dropdown">
-                <div class="dropdown-header text-center">
-                  <img class="img-md rounded-circle" src="{{ asset('assets/images/faces/face8.jpg') }}" alt="Profile image">
-                  <p class="mb-1 mt-3 fw-semibold">Allen Moreno</p>
-                  <p class="fw-light text-muted mb-0">allenmoreno@gmail.com</p>
-                </div>
+              <div class="dropdown-header text-center">
+  <img class="img-md rounded-circle" src="{{ asset('assets/images/faces/face8.jpg') }}" alt="Profile image">
+  <p class="mb-1 mt-3 fw-semibold">{{ Auth::user()->name }}</p>
+  <p class="fw-light text-muted mb-0">{{ Auth::user()->email }}</p>
+</div>
+
                 <a class="dropdown-item"><i class="dropdown-item-icon mdi mdi-account-outline text-primary me-2"></i> My Profile</a>
                 <a class="dropdown-item"><i class="dropdown-item-icon mdi mdi-power text-primary me-2"></i> Sign Out</a>
               </div>
@@ -86,7 +87,7 @@
                 <span class="menu-title">Dashboard</span>
               </a>
             </li>
-            <li class="nav-item nav-category">UI Elements</li>
+            <!-- <li class="nav-item nav-category">UI Elements</li>
             <li class="nav-item">
               <a class="nav-link" data-bs-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
                 <i class="menu-icon mdi mdi-floor-plan"></i>
@@ -100,16 +101,20 @@
                   <li class="nav-item"> <a class="nav-link" href="pages/ui-features/typography.html">Typography</a></li>
                 </ul>
               </div>
-            </li>
+            </li> -->
            
          
           
           
           
             <li class="nav-item">
-              <a class="nav-link" href="docs/documentation.html">
+              <a class="nav-link" href="<?php
+
+use Illuminate\Routing\Route;
+
+ Route('students.notes')?>">
                 <i class="menu-icon mdi mdi-file-document"></i>
-                <span class="menu-title">Documentation</span>
+                <span class="menu-title"> note</span>
               </a>
             </li>
           </ul>

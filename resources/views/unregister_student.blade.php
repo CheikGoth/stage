@@ -1,97 +1,90 @@
 @extends('layouts.dash')
 
+@section('head')
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.1/css/bootstrap.min.css" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+@endsection
+
 @section('content')
-
 <section class="bg-white py-5">
-  <div class="container">
-    <!-- Success/Error Messages -->
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
-    @endif
+    <div class="container">
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if(session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+        @endif
 
-    <!-- Dropdown to select number of records per page -->
-    <form action="{{ route('students.unregister') }}" method="GET" class="mb-4">
-        <div class="d-flex align-items-center">
-            <label for="perPage" class="me-2">Show</label>
-            <select name="perPage" id="perPage" class="form-select form-select-sm p-2">
-                <option value="10" {{ request('perPage') == '10' ? 'selected' : '' }}>10</option>
-                <option value="25" {{ request('perPage') == '25' ? 'selected' : '' }}>25</option>
-                <option value="50" {{ request('perPage') == '50' ? 'selected' : '' }}>50</option>
-                <option value="100" {{ request('perPage') == '100' ? 'selected' : '' }}>100</option>
-                <option value="all" {{ request('perPage') == 'all' ? 'selected' : '' }}>All</option>
-            </select>
-            <button type="submit" class="btn btn-primary px-4 py-2 ms-2">Apply</button>
+        <div class="mb-3">
+            <button id="selectAll" class="btn btn-primary">Select All</button>
+            <button id="deselectAll" class="btn btn-secondary">Deselect All</button>
+            <button id="getSelected" class="btn btn-success">Get Selected Rows</button>
         </div>
-    </form>
 
-    <div class="table-responsive shadow-sm">
-        <form action="{{ route('students.create') }}" method="POST">
-        @csrf
-    
-            <table class="table table-striped table-bordered">
+        <div class="table-responsive shadow-sm">
+            <table id="example" class="table table-striped table-bordered" style="width:100%">
                 <thead class="table-light">
                     <tr>
-                        <th class="p-3">
-                            <div class="form-check">
-                                <input id="checkbox-all" type="checkbox" class="form-check-input">
-                                <label for="checkbox-all" class="form-check-label">Select All</label>
-                            </div>
-                        </th>
-                        <th class="px-6 py-3">Student Name</th>
-                        <th class="px-6 py-3">Email</th>
-                        <th class="px-6 py-3">Action</th>
+                        <th><input type="checkbox" id="select-all"> Select All (Across All Pages)</th>
+                        <th>No</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th width="100px">Action</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @foreach($unregister_students as $student)
-                    <tr>
-                        <td class="p-3">
-                            <div class="form-check">
-                                <input type="checkbox" name="student_ids[]" value="{{ $student->id }}" class="form-check-input checkbox-item">
-                                <label for="checkbox-{{$student->email}}" class="form-check-label">checkbox</label>
-                            </div>
-                        </td>
-                        <th class="px-6 py-4">{{ $student->nom }}</th>
-                        <td class="px-6 py-4">{{ $student->email }}</td>
-                        <td class="px-6 py-4">
-                            <!-- No need for individual create buttons since we're doing it in bulk -->
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
+                <tbody></tbody>
             </table>
-
-            <div class="mt-3 d-flex justify-content-between">
-                <button type="submit" class="btn btn-success">Create Users</button>
-            </div>
-        </form>
-    </div>
-
-    <!-- Pagination links -->
-    <div class="mt-4 d-flex justify-content-between align-items-center">
-        <div class="text-muted">
-            @if($unregister_students instanceof \Illuminate\Pagination\LengthAwarePaginator)
-                Showing {{ $unregister_students->firstItem() }} to {{ $unregister_students->lastItem() }} of {{ $unregister_students->total() }} results
-            @else
-                Showing 1 to {{ $unregister_students->count() }} of {{ $unregister_students->count() }} results
-            @endif
-        </div>
-
-        <div>
-            @if($unregister_students instanceof \Illuminate\Pagination\LengthAwarePaginator)
-                {{ $unregister_students->links() }}
-            @endif
         </div>
     </div>
-
-  </div>
 </section>
+@endsection
 
+@section('scripts')
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.4/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+    $(function () {
+        var table = $('#example').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('students.unregister') }}",
+            columns: [
+                { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false },
+                { data: 'id', name: 'id' },
+                { data: 'nom', name: 'nom' },
+                { data: 'email', name: 'email' },
+                { data: 'action', name: 'action', orderable: false, searchable: false },
+            ],
+            stateSave: true
+        });
+
+        $('#select-all').on('click', function () {
+            var rows = table.rows({ search: 'applied' }).nodes();
+            $('input[type="checkbox"]', rows).prop('checked', this.checked);
+        });
+
+        $('#getSelected').on('click', function () {
+            var selectedRows = [];
+            table.$('input.select-row:checked').each(function () {
+                var rowData = table.row($(this).closest('tr')).data();
+                selectedRows.push(rowData);
+            });
+            alert('Selected rows: ' + JSON.stringify(selectedRows));
+        });
+
+        table.on('change', 'input[type="checkbox"]', function () {
+            var totalRows = table.rows({ search: 'applied' }).nodes().length;
+            var totalChecked = table.$('input[type="checkbox"]:checked').length;
+            $('#select-all').prop('checked', totalRows === totalChecked);
+        });
+    });
+    </script>
 @endsection

@@ -16,9 +16,9 @@ class AdminSeeder extends Seeder
     {
        User::create([
         "name"=>"Admin",
-        "email"=>"Admin@supnum.mr",
+        "email"=>"student@supnum.mr",
         "password"=>Hash::make("1234"),
-        "role"=>UserRole::Admin
+        "role"=>UserRole::Student
     ]
        );
     }

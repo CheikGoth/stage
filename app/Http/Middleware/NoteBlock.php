@@ -28,8 +28,7 @@ class NoteBlock
         $requestedMatricule = $request->query('matricule');
 
         if (!empty($requestedMatricule) && $userMatricule != $requestedMatricule) {
-            return redirect()->back()
-                ->withErrors(['matricule' => 'Matricule incorrect.']);
+      return abort(403, 'Unauthorized access to notes for this student.');
         }
 
         return $next($request);

@@ -14,17 +14,14 @@ Route::get('/test',function (){
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard');
-})->middleware(['auth', 'verified','admin'])->name('admin.dashboard');
+
 
 Route::prefix('/students')->middleware(['auth','admin'])->group(function () {
     Route::get('/unregister', [StudentController::class, 'unregister_student'])->name('students.unregister');
     Route::post('/create', [StudentController::class, 'create_students'])->name('students.create');
    
 });
-Route::get('/students/notes', [StudentController::class, 'getStudentNote'])->name('students.notes')->middleware(['auth','NoteBlock']);
-Route::get("/insert", [StudentController::class, 'insert_Validate_Semestres'])->name('insert');
+Route::get('/students/notes', [StudentController::class, 'insert_Validate_Semestres'])->name('students.notes')->middleware(['auth','NoteBlock']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

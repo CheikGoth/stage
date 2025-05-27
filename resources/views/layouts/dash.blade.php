@@ -68,7 +68,13 @@
 </div>
 
                 <a class="dropdown-item"><i class="dropdown-item-icon mdi mdi-account-outline text-primary me-2"></i> My Profile</a>
-                <a class="dropdown-item"><i class="dropdown-item-icon mdi mdi-power text-primary me-2"></i> Sign Out</a>
+      <form method="POST" action="{{ route('logout') }}">
+    @csrf
+    <button type="submit" class="dropdown-item">
+        <i class="dropdown-item-icon mdi mdi-power text-primary me-2"></i> Sign Out
+    </button>
+</form>
+
               </div>
             </li>
           </ul>
@@ -98,8 +104,8 @@
               </a>
               <div class="collapse" id="ui-basic">
                 <ul class="nav flex-column sub-menu">
-                  <li class="nav-item"> <a class="nav-link" href="<?php Route('students.notes')?>">Note</a></li>
-                  <li class="nav-item"> <a class="nav-link" href="<?php route('students.unregister')?>">Unregister</a></li>
+                  <li class="nav-item"> <a class="nav-link" href="{{ route('students.notes') }}">Note</a></li>
+                  <li class="nav-item"> <a class="nav-link" href="{{ route('students.unregister') }}">Unregister</a></li>
         
                 </ul>
               </div>

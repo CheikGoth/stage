@@ -12,7 +12,7 @@
             <thead class="table-dark">
                 <tr>
                     <th>Module Name (Unité)</th>
-                    <th>Subject (EM)</th>
+                    <th>Matiere (EM)</th>
                     <th>Credits</th>
                     <th>Average</th>
                     <th>Validation Status</th>

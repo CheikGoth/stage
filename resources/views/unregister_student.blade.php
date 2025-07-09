@@ -3,8 +3,9 @@
 @section('head')
     <!-- Bootstrap CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.1/css/bootstrap.min.css" rel="stylesheet">
-    <!-- DataTables CSS -->
     <link href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.27/dist/sweetalert2.min.css" rel="stylesheet">
 @endsection
 
 @section('content')
@@ -19,8 +20,8 @@
 
         <div class="mb-3">
             <button id="selectAll" class="btn btn-primary">Select All</button>
-            <button id="deselectAll" class="btn btn-secondary">Deselect All</button>
-            <button id="getSelected" class="btn btn-success">Get Selected Rows</button>
+            <button id="insertSelected" class="btn btn-success">Insert Selected</button>
+            <button id="getSelected" class="btn btn-secondary">Get Selected Rows</button>
         </div>
 
         <div class="table-responsive shadow-sm">
@@ -49,6 +50,8 @@
     <!-- DataTables JS -->
     <script src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.11.4/js/dataTables.bootstrap5.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.27/dist/sweetalert2.all.min.js"></script>
 
     <script>
     $(function () {
@@ -66,23 +69,68 @@
             stateSave: true
         });
 
+        // Sélectionner toutes les cases visibles
         $('#select-all').on('click', function () {
             var rows = table.rows({ search: 'applied' }).nodes();
             $('input[type="checkbox"]', rows).prop('checked', this.checked);
         });
 
+        // Bouton Insert Selected
+        $('#insertSelected').on('click', function () {
+            let selectedIds = [];
+
+            $('input.select-row:checked').each(function () {
+                selectedIds.push($(this).data('id'));
+            });
+
+            if (selectedIds.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Aucun étudiant sélectionné',
+                    text: 'Veuillez cocher au moins une case.'
+                });
+                return;
+            }
+
+            $.ajax({
+                url: "{{ route('students.create') }}",
+                method: 'POST',
+                data: {
+                    student_ids: selectedIds,
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function (response) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Succès',
+                        text: response.message || 'Étudiants créés avec succès'
+                    });
+                    table.ajax.reload();
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erreur',
+                        text: 'Erreur lors de la création des utilisateurs.'
+                    });
+                }
+            });
+        });
+
+        // Optionnel : Voir les données sélectionnées (debug)
         $('#getSelected').on('click', function () {
             var selectedRows = [];
             table.$('input.select-row:checked').each(function () {
                 var rowData = table.row($(this).closest('tr')).data();
                 selectedRows.push(rowData);
             });
-            alert('Selected rows: ' + JSON.stringify(selectedRows));
+            console.log('Selected rows:', selectedRows);
         });
 
+        // Mise à jour état case à cocher principale
         table.on('change', 'input[type="checkbox"]', function () {
             var totalRows = table.rows({ search: 'applied' }).nodes().length;
-            var totalChecked = table.$('input[type="checkbox"]:checked').length;
+            var totalChecked = table.$('input.select-row:checked').length;
             $('#select-all').prop('checked', totalRows === totalChecked);
         });
     });

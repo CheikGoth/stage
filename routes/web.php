@@ -14,13 +14,15 @@ Route::get('/test',function (){
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
+Route::post('/import', function () {
+    return view('import');
+})->middleware(['auth','admin'])->name("import");
 
 Route::prefix('/students')->middleware(['auth','admin'])->group(function () {
     Route::get('/unregister', [StudentController::class, 'unregister_student'])->name('students.unregister');
     Route::post('/create', [StudentController::class, 'create_students'])->name('students.create');
    
-});
+}); 
 Route::get('/students/notes', [StudentController::class, 'insert_Validate_Semestres'])->name('students.notes')->middleware(['auth','NoteBlock']);
 
 Route::middleware('auth')->group(function () {

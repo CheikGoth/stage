@@ -4,10 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Star Admin2</title>
-  
 
     <!-- plugins:css -->
-     
     <link rel="stylesheet" href="{{ asset('assets/vendors/feather/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendors/mdi/css/materialdesignicons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendors/ti-icons/css/themify-icons.css') }}">
@@ -22,7 +20,7 @@
     <link rel="shortcut icon" href="{{ asset('assets/images/favicon.png') }}" />
     @yield('head')
   </head>
-     
+
   <body class="with-welcome-text">
     <div class="container-scroller">
       <!-- Navbar -->
@@ -42,8 +40,8 @@
             </a>
           </div>
         </div>
+
         <div class="navbar-menu-wrapper d-flex align-items-top">
-          <!-- Right Menu -->
           <ul class="navbar-nav ms-auto">
             <li class="nav-item dropdown">
               <a class="nav-link count-indicator" id="countDropdown" href="#" data-bs-toggle="dropdown">
@@ -56,25 +54,26 @@
                 </a>
               </div>
             </li>
+
             <li class="nav-item dropdown d-none d-lg-block user-dropdown">
               <a class="nav-link" id="UserDropdown" href="#" data-bs-toggle="dropdown">
                 <img class="img-xs rounded-circle" src="{{ asset('assets/images/faces/face8.jpg') }}" alt="Profile image">
               </a>
               <div class="dropdown-menu dropdown-menu-right navbar-dropdown">
-              <div class="dropdown-header text-center">
-  <img class="img-md rounded-circle" src="{{ asset('assets/images/faces/face8.jpg') }}" alt="Profile image">
-  <p class="mb-1 mt-3 fw-semibold">{{ Auth::user()->name }}</p>
-  <p class="fw-light text-muted mb-0">{{ Auth::user()->email }}</p>
-</div>
-
-                <a class="dropdown-item"><i class="dropdown-item-icon mdi mdi-account-outline text-primary me-2"></i> My Profile</a>
-      <form method="POST" action="{{ route('logout') }}">
-    @csrf
-    <button type="submit" class="dropdown-item">
-        <i class="dropdown-item-icon mdi mdi-power text-primary me-2"></i> Sign Out
-    </button>
-</form>
-
+                <div class="dropdown-header text-center">
+                  <img class="img-md rounded-circle" src="{{ asset('assets/images/faces/face8.jpg') }}" alt="Profile image">
+                  <p class="mb-1 mt-3 fw-semibold">{{ Auth::user()->name }}</p>
+                  <p class="fw-light text-muted mb-0">{{ Auth::user()->email }}</p>
+                </div>
+                <a class="dropdown-item">
+                  <i class="dropdown-item-icon mdi mdi-account-outline text-primary me-2"></i> My Profile
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="submit" class="dropdown-item">
+                    <i class="dropdown-item-icon mdi mdi-power text-primary me-2"></i> Sign Out
+                  </button>
+                </form>
               </div>
             </li>
           </ul>
@@ -86,7 +85,6 @@
 
       <!-- Sidebar + Page Body -->
       <div class="container-fluid page-body-wrapper">
-        <!-- partial:partials/_sidebar.html -->
         <nav class="sidebar sidebar-offcanvas" id="sidebar">
           <ul class="nav">
             <li class="nav-item">
@@ -95,82 +93,70 @@
                 <span class="menu-title">Dashboard</span>
               </a>
             </li>
+
             <li class="nav-item nav-category">Student</li>
-            <li class="nav-item">
-              <a class="nav-link" data-bs-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
-                <i class="menu-icon mdi mdi-floor-plan"></i>
-                <span class="menu-title">Student</span>
-                <i class="menu-arrow"></i>
-              </a>
-              <div class="collapse" id="ui-basic">
-                <ul class="nav flex-column sub-menu">
-                  <li class="nav-item"> <a class="nav-link" href="{{ route('students.notes') }}">Note</a></li>
-                  <li class="nav-item"> <a class="nav-link" href="{{ route('students.unregister') }}">Unregister</a></li>
-        
-                </ul>
-              </div>
-            </li>
-            <!-- <li class="nav-item">
-              <a class="nav-link" data-bs-toggle="collapse" href="#form-elements" aria-expanded="false" aria-controls="form-elements">
-                <i class="menu-icon mdi mdi-card-text-outline"></i>
-                <span class="menu-title">Form elements</span>
-                <i class="menu-arrow"></i>
-              </a>
-              <div class="collapse" id="form-elements">
-                <ul class="nav flex-column sub-menu">
-                  <li class="nav-item"><a class="nav-link" href="pages/forms/basic_elements.html">Basic Elements</a></li>
-                </ul>
-              </div>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" data-bs-toggle="collapse" href="#charts" aria-expanded="false" aria-controls="charts">
-                <i class="menu-icon mdi mdi-chart-line"></i>
-                <span class="menu-title">Charts</span>
-                <i class="menu-arrow"></i>
-              </a>
-              <div class="collapse" id="charts">
-                <ul class="nav flex-column sub-menu">
-                  <li class="nav-item"> <a class="nav-link" href="pages/charts/chartjs.html">ChartJs</a></li>
-                </ul>
-              </div>
-            </li>
+
+            @if(Auth::user()->role == App\Enum\UserRole::Admin)
+              <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+                  <i class="menu-icon mdi mdi-floor-plan"></i>
+                  <span class="menu-title">Student</span>
+                  <i class="menu-arrow"></i>
+                </a>
+                <div class="collapse" id="ui-basic">
+                  <ul class="nav flex-column sub-menu">
+                    <li class="nav-item"> <a class="nav-link" href="{{ route('students.notes') }}">Note</a></li>
+                    <li class="nav-item"> <a class="nav-link" href="{{ route('students.unregister') }}">Unregister</a></li>
           
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="docs/documentation.html">
-                <i class="menu-icon mdi mdi-file-document"></i>
-                <span class="menu-title">Documentation</span>
-              </a>
-            </li> -->
+                  </ul>
+                </div>
+              </li>
+                      <li class="nav-item">
+               <a class="nav-link" href="{{ route('import') }}">
+                  <i class="menu-icon mdi mdi-school"></i>
+                  <span class="menu-title">Import</span>
+                </a>
+              </li>
+            @endif
+
+            @if(Auth::user()->role == App\Enum\UserRole::Student)
+              <li class="nav-item">
+               <a class="nav-link" href="{{ route('students.notes') }}">
+                  <i class="menu-icon mdi mdi-school"></i>
+                  <span class="menu-title">My Notes</span>
+                </a>
+              </li>
+            @endif
+
+         
           </ul>
         </nav>
-        <!-- partial -->
-      
-        <!-- main-panel ends -->
+
+        <!-- Main Panel -->
         <div class="main-panel">
           <div class="content-wrapper">
             <div class="row">
               <div class="col-sm-12">
-              @yield('content')
+                @yield('content')
               </div>
             </div>
           </div>
-          <!-- content-wrapper ends -->
-          <!-- partial:partials/_footer.html -->
+
+          <!-- Footer -->
           <footer class="footer">
             <div class="d-sm-flex justify-content-center justify-content-sm-between">
-              <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Premium <a href="https://www.bootstrapdash.com/" target="_blank">Bootstrap admin template</a> from BootstrapDash.</span>
+              <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+                Premium <a href="https://www.bootstrapdash.com/" target="_blank">Bootstrap admin template</a> from BootstrapDash.
+              </span>
               <span class="float-none float-sm-end d-block mt-1 mt-sm-0 text-center">Copyright © 2023. All rights reserved.</span>
             </div>
           </footer>
-          <!-- partial -->
         </div>
       </div>
     </div>
 
-      <!-- Scripts -->
-      <script src="{{ asset('assets/vendors/js/vendor.bundle.base.js') }}"></script>
+    <!-- Scripts -->
+    <script src="{{ asset('assets/vendors/js/vendor.bundle.base.js') }}"></script>
     <script src="{{ asset('assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js') }}"></script>
     <script src="{{ asset('assets/vendors/chart.js/chart.umd.js') }}"></script>
     <script src="{{ asset('assets/vendors/progressbar.js/progressbar.min.js') }}"></script>

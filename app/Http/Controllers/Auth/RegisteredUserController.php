@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use App\Models\Student;
+use App\Models\StudentUser;
 
 class RegisteredUserController extends Controller
 {
@@ -34,12 +36,26 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+  $student = Student::where('email', $request->email)->first();
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+    if (!$student) {
+        return back()->withErrors(['email' => 'You are not a registered student.'])->withInput();
+    }
+
+    // Create the user
+    $user = User::create([
+        'name' => $request->name,
+        'email' => $request->email,
+        'password' => Hash::make($request->password),
+    ]);
+
+    // Link student to user in pivot table
+    StudentUser::create([
+        'student_id' => $student->id,
+        'user_id' => $user->id,
+    ]);
+
+    
 
         event(new Registered($user));
 

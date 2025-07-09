@@ -1,7 +1,5 @@
-@extends('layouts.user_dash')
+@extends('layouts.dash')
 
 @section('content')
-<div class="bg-dark">
-user dashboard
-</div>
+
 @endsection

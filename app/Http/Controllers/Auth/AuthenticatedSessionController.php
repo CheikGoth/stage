@@ -33,7 +33,7 @@ class AuthenticatedSessionController extends Controller
         if (Auth::check()) {
          
     
-            return redirect()->intended(route('dashboard', [], false));
+            return redirect()->intended(route('students.notes', [], false));
         }
     
         return redirect()->route('login')->withErrors([

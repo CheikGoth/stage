@@ -112,7 +112,7 @@
                 </div>
               </li>
                       <li class="nav-item">
-               <a class="nav-link" href="{{ route('import') }}">
+               <a class="nav-link" href="{{ route('import.form') }}">
                   <i class="menu-icon mdi mdi-school"></i>
                   <span class="menu-title">Import</span>
                 </a>

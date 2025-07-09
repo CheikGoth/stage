@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\UserController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -14,10 +15,10 @@ Route::get('/test',function (){
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-Route::post('/import', function () {
-    return view('import');
-})->middleware(['auth','admin'])->name("import");
-
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/import', [UserController::class, 'showImportForm'])->name('import.form');
+    Route::post('/import', [UserController::class, 'import'])->name('import.post');
+});
 Route::prefix('/students')->middleware(['auth','admin'])->group(function () {
     Route::get('/unregister', [StudentController::class, 'unregister_student'])->name('students.unregister');
     Route::post('/create', [StudentController::class, 'create_students'])->name('students.create');

@@ -21,7 +21,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
 });
 Route::prefix('/students')->middleware(['auth','admin'])->group(function () {
     Route::get('/unregister', [StudentController::class, 'unregister_student'])->name('students.unregister');
-    Route::post('/create', [StudentController::class, 'create_students'])->name('students.create');
+    Route::post('/create', [StudentController::class, 'create_students'])->name('students.store');
    
 }); 
 Route::get('/students/notes', [StudentController::class, 'insert_Validate_Semestres'])->name('students.notes')->middleware(['auth','NoteBlock']);

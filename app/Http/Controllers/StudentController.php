@@ -2,93 +2,83 @@
 
 namespace App\Http\Controllers;
 
-use App\Enum\UserRole;
+use App\Enums\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\Student;
-use App\Models\Note;
-use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
+
 class StudentController extends Controller
 {
-  
+    // DataTable JSON for unregister students
     public function unregister_student(Request $request)
     {
-
         if ($request->ajax()) {
-
             $unregister_students = DB::select("
-              SELECT students.nom, students.id, students.email
-FROM students
-LEFT JOIN students_users AS su ON students.id = su.student_id
-WHERE su.student_id IS NULL
-AND students.email NOT IN (
-    SELECT email FROM users
-)
-
+                SELECT students.id, students.nom, students.email, students.matricule
+                FROM students
+                LEFT JOIN students_users AS su ON students.id = su.student_id
+                WHERE su.student_id IS NULL
+                AND students.email NOT IN (SELECT email FROM users)
             ");
-            
+
             return DataTables::of($unregister_students)
                 ->addIndexColumn()
                 ->addColumn('checkbox', function($row) {
                     return '<input type="checkbox" class="select-row" data-id="' . $row->id . '">';
                 })
-                ->addColumn('action', function($row) {
-                    return '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-                })
-                ->rawColumns(['checkbox', 'action'])
+                ->rawColumns(['checkbox'])
                 ->make(true);
-        
-            }
-        // Pass the paginated result to the view
+        }
+
         return view('unregister_student');
     }
-    
 
+    // Create users for selected students
+    public function create_students(Request $request)
+    {
+        $studentIds = $request->input('student_ids');
 
+        if (!$studentIds || empty($studentIds)) {
+            return response()->json(['message' => 'Aucun étudiant sélectionné.'], 400);
+        }
 
-   public function create_students(Request $request)
-{
-    $studentIds = $request->input('student_ids');
+        $createdUsers = 0;
 
-    if (!$studentIds || empty($studentIds)) {
-        return response()->json(['message' => 'Aucun étudiant sélectionné.'], 400);
-    }
+        foreach ($studentIds as $studentId) {
+            $student = DB::table('students')->where('id', $studentId)->first();
 
-    $createdUsers = 0;
+            if ($student) {
+                $existingUser = DB::table('users')->where('email', $student->email)->first();
 
-    foreach ($studentIds as $studentId) {
-        $student = DB::table('students')->where('id', $studentId)->first();
+                if (!$existingUser) {
+                    $password = bcrypt($student->matricule . $student->nom);
 
-        if ($student) {
-            $existingUser = DB::table('users')->where('email', $student->email)->first();
+                    $userId = DB::table('users')->insertGetId([
+                        'name' => $student->nom,
+                        'email' => $student->email,
+                        'password' => $password,
+                     
+                        // adjust if needed
+                    ]);
 
-            if (!$existingUser) {
-                $password = bcrypt($student->matricule . $student->nom);
+                    DB::table('students_users')->insert([
+                        'student_id' => $studentId,
+                        'user_id' => $userId
+                    ]);
 
-                $userId = DB::table('users')->insertGetId([
-                    'name' => $student->nom,
-                    'email' => $student->email,
-                    'password' => $password,
-                    'role' => \App\Enums\UserRole::Student // adapte si ce n’est pas un enum
-                ]);
-
-                DB::table('students_users')->insert([
-                    'student_id' => $studentId,
-                    'user_id' => $userId
-                ]);
-
-                $createdUsers++;
+                    $createdUsers++;
+                }
             }
+        }
+
+        if ($createdUsers > 0) {
+            return response()->json(['message' => "$createdUsers utilisateurs créés avec succès."]);
+        } else {
+            return response()->json(['message' => 'Tous les étudiants sélectionnés sont déjà enregistrés.'], 200);
         }
     }
 
-    if ($createdUsers > 0) {
-        return response()->json(['message' => "$createdUsers utilisateurs créés avec succès."]);
-    } else {
-        return response()->json(['message' => 'Tous les étudiants sélectionnés sont déjà enregistrés.'], 200);
-    }
-}
+
 
     public function getStudentNote(Request $request) {
         // Fetch all matricules

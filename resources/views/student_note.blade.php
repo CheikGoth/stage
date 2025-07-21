@@ -86,32 +86,38 @@
                 </h5>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered table-sm align-middle text-center">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Matière</th>
-                                <th>Crédit</th>
-                                <th>Moyenne</th>
-                                <th>Validation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($module['subjects'] as $subject)
-                                <tr>
-                                    <td class="text-start">{{ $subject['matiere_nom'] }}</td>
-                                    <td>{{ $subject['matiere_credit'] }}</td>
-                                    <td>{{ number_format($subject['moyenne_matiere'], 2) }}</td>
-                                    <td class="
-                                        {{
-                                            $subject['matiere_validation_case'] === 'V' || $subject['matiere_validation_case'] === 'VC' ? 'text-success' : 'text-danger'
-                                        }}
-                                    ">
-                                        {{ $subject['matiere_validation_case'] }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+             <table class="table table-bordered table-sm align-middle text-center">
+    <thead class="table-light">
+        <tr>
+            <th>Matière</th>
+            <th>Crédit</th>
+            <th>Moyenne</th>
+            <th>Validation</th>
+            <th>Module Moyenne</th>      <!-- New column -->
+            <th>Module Validation</th>  <!-- New column -->
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($module['subjects'] as $subject)
+            <tr>
+                <td class="text-start">{{ $subject['matiere_nom'] }}</td>
+                <td>{{ $subject['matiere_credit'] }}</td>
+                <td>{{ number_format($subject['moyenne_matiere'], 2) }}</td>
+                <td class="
+                    {{
+                        $subject['matiere_validation_case'] === 'V' || $subject['matiere_validation_case'] === 'VC' ? 'text-success' : 'text-danger'
+                    }}
+                ">
+                    {{ $subject['matiere_validation_case'] }}
+                </td>
+                <!-- No module moyenne or validation columns for subjects -->
+                <td></td>  
+                <td></td>
+            </tr>
+        @endforeach
+    </tbody>
+</table>
+
                 </div>
             @endforeach
         @endif
